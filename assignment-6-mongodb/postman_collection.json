@@ -1,0 +1,667 @@
+{
+  "info": {
+    "name": "Assignment 7 - MongoDB",
+    "description": "Run in order against an empty practice database. Step 15 deletes books published before 2000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:3000"
+    },
+    {
+      "key": "futureId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Create Books with Title Validation",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/collection/books",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "collection",
+            "books"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Books collection created\", () => pm.expect(pm.response.json().ok).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Insert First Author",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/collection/authors",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "collection",
+            "authors"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Author1\",\n  \"nationality\": \"British\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Author ID returned\", () => pm.expect(pm.response.json().insertedId).to.match(/^[0-9a-f]{24}$/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Create Capped Logs (1 MB)",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/collection/logs/capped",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "collection",
+            "logs",
+            "capped"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Logs collection created\", () => pm.expect(pm.response.json().ok).to.eql(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Create Book Title Index",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/collection/books/index",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "collection",
+            "books",
+            "index"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Title index name returned\", () => pm.expect(pm.response.text()).to.eql(\"title_1\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Insert One Book",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/books",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Book1\",\n  \"author\": \"Ali\",\n  \"year\": 1937,\n  \"genres\": [\n    \"Fantasy\",\n    \"Adventure\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Book ID returned\", () => pm.expect(pm.response.json().insertedId).to.match(/^[0-9a-f]{24}$/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Insert a Batch of Books",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/books/batch",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "batch"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "[\n  {\n    \"title\": \"Future\",\n    \"author\": \"George Orwell\",\n    \"year\": 2020,\n    \"genres\": [\n      \"Science Fiction\"\n    ]\n  },\n  {\n    \"title\": \"To Kill a Mockingbird\",\n    \"author\": \"Harper Lee\",\n    \"year\": 1960,\n    \"genres\": [\n      \"Classic\",\n      \"Fiction\"\n    ]\n  },\n  {\n    \"title\": \"Brave New World\",\n    \"author\": \"Aldous Huxley\",\n    \"year\": 2006,\n    \"genres\": [\n      \"Dystopian\",\n      \"Science Fiction\"\n    ]\n  },\n  {\n    \"title\": \"Horror Sample\",\n    \"author\": \"Test Author\",\n    \"year\": 2000,\n    \"genres\": [\n      \"Horror\"\n    ]\n  },\n  {\n    \"title\": \"Adventure Sample\",\n    \"author\": \"Test Author\",\n    \"year\": 2010,\n    \"genres\": [\n      \"Fantasy\",\n      \"Adventure\"\n    ]\n  }\n]",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "const ids = pm.response.json().insertedIds;",
+              "pm.test(\"Five book IDs returned\", () => pm.expect(Object.keys(ids)).to.have.lengthOf(5));",
+              "pm.collectionVariables.set(\"futureId\", ids[0]);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Log a Borrowed Book",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/logs",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "logs"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"book_id\": \"{{futureId}}\",\n  \"action\": \"borrowed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Log ID returned\", () => pm.expect(pm.response.json().insertedId).to.match(/^[0-9a-f]{24}$/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08. Update Future to 2022",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/Future",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "Future"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"One book updated\", () => pm.expect(pm.response.json()).to.deep.equal({ acknowledged: true, matchedCount: 1, modifiedCount: 1 }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09. Find Brave New World",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/title?title=Brave%20New%20World",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "title"
+          ],
+          "query": [
+            {
+              "key": "title",
+              "value": "Brave New World"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Returns one matching book\", () => pm.expect(pm.response.json()).to.include({ title: \"Brave New World\", year: 2006 }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Find Books from 1990 to 2010",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/year?from=1990&to=2010",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "year"
+          ],
+          "query": [
+            {
+              "key": "from",
+              "value": "1990"
+            },
+            {
+              "key": "to",
+              "value": "2010"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Range includes 2010 and excludes 2022\", () => pm.expect(pm.response.json().map(book => book.year)).to.have.members([2000, 2006, 2010]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Find Science Fiction Books",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/genre?genre=Science%20Fiction",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "genre"
+          ],
+          "query": [
+            {
+              "key": "genre",
+              "value": "Science Fiction"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Only Science Fiction books returned\", () => pm.expect(pm.response.json().map(book => book.title)).to.have.members([\"Future\", \"Brave New World\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Skip Two Books and Return the Next Three",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/skip-limit",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "skip-limit"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Three books in descending year order\", () => pm.expect(pm.response.json().map(book => book.year)).to.deep.equal([2006, 2000, 1960]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13. Find Books with Integer Years",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/year-integer",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "year-integer"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"All six sample years are stored as integers\", () => pm.expect(pm.response.json()).to.have.lengthOf(6));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14. Exclude Horror and Science Fiction",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/exclude-genres",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "exclude-genres"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Neither excluded genre is returned\", () => pm.expect(pm.response.json().map(book => book.title)).to.have.members([\"Book1\", \"To Kill a Mockingbird\", \"Adventure Sample\"]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15. Delete Books Published Before 2000",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/before-year?year=2000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "before-year"
+          ],
+          "query": [
+            {
+              "key": "year",
+              "value": "2000"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Two older books deleted\", () => pm.expect(pm.response.json().deletedCount).to.eql(2));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16. Aggregate Books After 2000 by Year",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/aggregate1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "aggregate1"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Results are newer than 2000 and sorted descending\", () => pm.expect(pm.response.json().map(book => book.year)).to.deep.equal([2022, 2010, 2006]));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17. Aggregate Title, Author, and Year",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/aggregate2",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "aggregate2"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const books = pm.response.json();",
+              "pm.test(\"Three newer books with only title, author, and year\", () => {",
+              "  pm.expect(books).to.have.lengthOf(3);",
+              "  for (const book of books) pm.expect(book).to.have.all.keys(\"title\", \"author\", \"year\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18. Unwind Book Genres",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/aggregate3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "aggregate3"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const rows = pm.response.json();",
+              "pm.test(\"One row per genre and year 2000 book was kept\", () => {",
+              "  pm.expect(rows).to.have.lengthOf(6);",
+              "  pm.expect(rows).to.deep.include({ title: \"Horror Sample\", genres: \"Horror\" });",
+              "  pm.expect(rows.filter(row => row.title === \"Brave New World\").map(row => row.genres)).to.have.members([\"Dystopian\", \"Science Fiction\"]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19. Join Logs with Book Details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/books/aggregate4",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "books",
+            "aggregate4"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Borrow log joins to Future and shows its updated year\", () => {",
+              "  pm.expect(pm.response.json()).to.deep.equal([{ action: \"borrowed\", book_details: [{ title: \"Future\", author: \"George Orwell\", year: 2022 }] }]);",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+db = db.getSiblingDB('assignment7_shell');
+
+// 1. Create books with a required, non-blank title
+printjson(db.createCollection('books', {
+  validator: {
+    $jsonSchema: {
+      bsonType: 'object',
+      required: ['title'],
+      properties: { title: { bsonType: 'string', minLength: 1, pattern: '\\S' } }
+    }
+  }
+}));
+
+// 2. Create authors by inserting its first document
+printjson(db.authors.insertOne({ name: 'Author1', nationality: 'British' }));
+
+// 3. Create a capped logs collection (1 MB)
+printjson(db.createCollection('logs', { capped: true, size: 1024 * 1024 }));
+
+// 4. Index book titles
+printjson(db.books.createIndex({ title: 1 }));
+
+// 5. Insert one book
+printjson(db.books.insertOne({ title: 'Book1', author: 'Ali', year: 1937, genres: ['Fantasy', 'Adventure'] }));
+
+// 6. Insert at least three books
+const batch = db.books.insertMany([
+  { title: 'Future', author: 'George Orwell', year: 2020, genres: ['Science Fiction'] },
+  { title: 'To Kill a Mockingbird', author: 'Harper Lee', year: 1960, genres: ['Classic', 'Fiction'] },
+  { title: 'Brave New World', author: 'Aldous Huxley', year: 2006, genres: ['Dystopian', 'Science Fiction'] },
+  { title: 'Horror Sample', author: 'Test Author', year: 2000, genres: ['Horror'] },
+  { title: 'Adventure Sample', author: 'Test Author', year: 2010, genres: ['Fantasy', 'Adventure'] }
+]);
+printjson(batch);
+
+// 7. Insert a log for Future
+printjson(db.logs.insertOne({ book_id: batch.insertedIds[0], action: 'borrowed' }));
+
+// 8. Change Future's year to 2022
+printjson(db.books.updateOne({ title: 'Future' }, { $set: { year: 2022 } }));
+
+// 9. Find Brave New World
+printjson(db.books.findOne({ title: 'Brave New World' }));
+
+// 10. Find books from 1990 through 2010
+printjson(db.books.find({ year: { $gte: 1990, $lte: 2010 } }, { _id: 0 }).toArray());
+
+// 11. Find Science Fiction books
+printjson(db.books.find({ genres: 'Science Fiction' }, { _id: 0 }).toArray());
+
+// 12. Sort by newest, skip two, and take three
+printjson(db.books.find().sort({ year: -1, _id: 1 }).skip(2).limit(3).toArray());
+
+// 13. Find years stored as BSON integers
+printjson(db.books.find({ $expr: { $in: [{ $type: '$year' }, ['int', 'long']] } }).toArray());
+
+// 14. Exclude Horror and Science Fiction
+printjson(db.books.find({ genres: { $nin: ['Horror', 'Science Fiction'] } }).toArray());
+
+// 15. Delete books published before 2000
+printjson(db.books.deleteMany({ year: { $lt: 2000 } }));
+
+// 16. Sort books published after 2000 by year descending
+printjson(db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  { $sort: { year: -1 } },
+  { $project: { _id: 0 } }
+]).toArray());
+
+// 17. Return only title, author, and year for books published after 2000
+printjson(db.books.aggregate([
+  { $match: { year: { $gt: 2000 } } },
+  { $project: { _id: 0, title: 1, author: 1, year: 1 } }
+]).toArray());
+
+// 18. Return one row per book genre
+printjson(db.books.aggregate([
+  { $unwind: '$genres' },
+  { $project: { _id: 0, title: 1, genres: 1 } }
+]).toArray());
+
+// 19. Join logs to their books
+printjson(db.logs.aggregate([
+  {
+    $lookup: {
+      from: 'books',
+      localField: 'book_id',
+      foreignField: '_id',
+      pipeline: [{ $project: { _id: 0, title: 1, author: 1, year: 1 } }],
+      as: 'book_details'
+    }
+  },
+  { $project: { _id: 0, action: 1, book_details: 1 } }
+]).toArray());
