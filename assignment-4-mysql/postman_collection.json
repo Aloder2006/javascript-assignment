@@ -1,0 +1,574 @@
+{
+  "info": {
+    "name": "Assignment 4 - Store API",
+    "description": "Products, suppliers and sales API built with Node, Express and mysql2. Change baseUrl if the server runs on another port, and keep the x-admin-key header equal to ADMIN_KEY in .env.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "Create a product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "Adds a product and returns it with its new ProductID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productName\": \"Cheese\",\n  \"price\": 30.0,\n  \"stockQuantity\": 12,\n  \"supplierId\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get all products",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "Returns every row of the Products table."
+          }
+        },
+        {
+          "name": "Get one product by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "1"
+              ]
+            },
+            "description": "Returns a single product, 404 when the id does not exist."
+          }
+        },
+        {
+          "name": "Update a product",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "1"
+              ]
+            },
+            "description": "Changes the fields that are sent and returns the updated row.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 18.5,\n  \"stockQuantity\": 44\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete a product",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/7",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "7"
+              ]
+            },
+            "description": "Deletes the product with this id, 404 when it is not there."
+          }
+        },
+        {
+          "name": "Update the price of Bread",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/bread/price",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "bread",
+                "price"
+              ]
+            },
+            "description": "Sets the price of Bread to 25.00 (question 7)."
+          }
+        },
+        {
+          "name": "Delete the product Eggs",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products/eggs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "eggs"
+              ]
+            },
+            "description": "Deletes the product named Eggs (question 8)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Suppliers",
+      "item": [
+        {
+          "name": "Create a supplier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "description": "Adds a supplier and returns it with its new SupplierID.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"supplierName\": \"Delta\",\n  \"contactNumber\": \"0111222333\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get all suppliers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers"
+              ]
+            },
+            "description": "Returns every row of the Suppliers table."
+          }
+        },
+        {
+          "name": "Update a supplier",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "1"
+              ]
+            },
+            "description": "Changes the name or the contact number of one supplier.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contactNumber\": \"0100999888\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete a supplier",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/suppliers/3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "suppliers",
+                "3"
+              ]
+            },
+            "description": "Deletes the supplier, the products stay and their SupplierID becomes NULL."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sales",
+      "item": [
+        {
+          "name": "Record a sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sales"
+              ]
+            },
+            "description": "Stores one sale for a product.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": 1,\n  \"quantitySold\": 2,\n  \"saleDate\": \"2025-05-20\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Get all sales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sales"
+              ]
+            },
+            "description": "Returns every sale."
+          }
+        },
+        {
+          "name": "Get the sales of one product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/sales/product/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sales",
+                "product",
+                "1"
+              ]
+            },
+            "description": "Returns all sales rows of the product with this id."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Table changes",
+      "item": [
+        {
+          "name": "Add the Category column",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schema/products/category",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schema",
+                "products",
+                "category"
+              ]
+            },
+            "description": "ALTER TABLE Products ADD COLUMN Category (question 5)."
+          }
+        },
+        {
+          "name": "Remove the Category column",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schema/products/category",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schema",
+                "products",
+                "category"
+              ]
+            },
+            "description": "ALTER TABLE Products DROP COLUMN Category."
+          }
+        },
+        {
+          "name": "Change ContactNumber to VARCHAR(15)",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schema/suppliers/contact-number",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schema",
+                "suppliers",
+                "contact-number"
+              ]
+            },
+            "description": "ALTER TABLE Suppliers MODIFY ContactNumber VARCHAR(15)."
+          }
+        },
+        {
+          "name": "Make ProductName NOT NULL",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/schema/products/product-name-not-null",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "schema",
+                "products",
+                "product-name-not-null"
+              ]
+            },
+            "description": "ALTER TABLE Products MODIFY ProductName NOT NULL."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seed data",
+      "item": [
+        {
+          "name": "Insert the FreshFoods data",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/seed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "seed"
+              ]
+            },
+            "description": "Adds FreshFoods, the three products and the sale of 2 Milk on 2025-05-20 (question 6). Running it twice does not duplicate the rows."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "item": [
+        {
+          "name": "Total quantity sold per product",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/total-quantity-sold",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "total-quantity-sold"
+              ]
+            },
+            "description": "SUM of QuantitySold for each product, 0 for products that were never sold."
+          }
+        },
+        {
+          "name": "Product with the highest stock",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/highest-stock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "highest-stock"
+              ]
+            },
+            "description": "One row, the product with the biggest StockQuantity."
+          }
+        },
+        {
+          "name": "Suppliers whose name starts with F",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/suppliers-starting-with-f",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "suppliers-starting-with-f"
+              ]
+            },
+            "description": "SupplierName LIKE 'F%'."
+          }
+        },
+        {
+          "name": "Products that were never sold",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/never-sold",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "never-sold"
+              ]
+            },
+            "description": "LEFT JOIN between Products and Sales where the sale is missing."
+          }
+        },
+        {
+          "name": "All sales with the product name",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reports/sales-details",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reports",
+                "sales-details"
+              ]
+            },
+            "description": "JOIN between Sales and Products: product name, quantity sold, sale date."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Create the store_manager user",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "x-admin-key",
+                "value": "admin-secret"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin/store-manager",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "store-manager"
+              ]
+            },
+            "description": "Creates store_manager, grants SELECT, INSERT and UPDATE, takes UPDATE back and gives DELETE on Sales only (questions 14, 15, 16). Needs the x-admin-key header."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ]
+}
