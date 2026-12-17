@@ -1,0 +1,179 @@
+{
+  "info": {
+    "name": "Assignment 3 - Users API",
+    "description": "Express users API that reads and writes users.json with fs. Run the server with npm start, then send these requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "Add User",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ahmed Ali\",\n  \"email\": \"ahmed@test.com\",\n  \"age\": 22\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/user",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user"
+          ]
+        },
+        "description": "Adds a new user to users.json. If the email already exists it returns 400 with the message \"Email already exists\"."
+      }
+    },
+    {
+      "name": "Get All Users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/user",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user"
+          ]
+        },
+        "description": "Returns all the users stored in users.json."
+      }
+    },
+    {
+      "name": "Get Users By Name",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/user/getByName?name=ahmed",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "getByName"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "ahmed"
+            }
+          ]
+        },
+        "description": "Searches the users by name using the name query parameter and returns every match. Returns 404 with a message when nothing matches."
+      }
+    },
+    {
+      "name": "Filter Users By Minimum Age",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/user/filter?minAge=21",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "filter"
+          ],
+          "query": [
+            {
+              "key": "minAge",
+              "value": "21"
+            }
+          ]
+        },
+        "description": "Returns the users whose age is greater than or equal to minAge. Returns 404 with a message when there are no results."
+      }
+    },
+    {
+      "name": "Get User By ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/user/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "1"
+          ]
+        },
+        "description": "Returns one user by the id in the params. Returns 404 if the id does not exist."
+      }
+    },
+    {
+      "name": "Update User",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ahmed Ali\",\n  \"email\": \"ahmed@test.com\",\n  \"age\": 25\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/user/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "1"
+          ]
+        },
+        "description": "Updates the name, email or age of the user with this id and saves it in users.json. Returns 404 if the id does not exist."
+      }
+    },
+    {
+      "name": "Delete User",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/user/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "user",
+            "1"
+          ]
+        },
+        "description": "Deletes the user with this id from users.json. Returns 404 if the id does not exist."
+      }
+    }
+  ]
+}
